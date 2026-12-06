@@ -1,0 +1,14 @@
+{
+  "approved": ["opencode", "openclaw", "claude-code"],
+  "forbidden": [],
+  "rules": [
+    {
+      "action": "allow",
+      "product_id": "github-copilot",
+      "asset_type": "ide_extension",
+      "extension_id": "github.copilot",
+      "host_editor": "vscode",
+      "versions": ["1.300.0"]
+    }
+  ]
+}

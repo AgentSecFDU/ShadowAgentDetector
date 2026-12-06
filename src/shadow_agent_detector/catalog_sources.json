@@ -1,0 +1,19 @@
+{
+  "arthur": {
+    "source_commit": "da41b1ee645a018120478ee50dba82f43fc1e1b1",
+    "source_agents": 71,
+    "source_identifiers": 236,
+    "adapted_identifiers": 210,
+    "superseded_identifiers_retained": 0,
+    "unsupported_routes": {
+      "native_messaging_hosts": 1,
+      "launchd_prefixes": 1,
+      "images": 12,
+      "image_labels": 6,
+      "jetbrains_plugins": 6
+    },
+    "products": 73,
+    "local_additions": 1
+  },
+  "note": "Adapted catalog only; not an osquery binding or complete spec implementation."
+}

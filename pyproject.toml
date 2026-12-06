@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shadow-agent-detector"
+version = "0.3.1"
+description = "Headless AI installation inventory and runtime detection"
+requires-python = ">=3.10"
+dependencies = ["psutil>=5.9", "tomli>=2; python_version < '3.11'"]
+
+[project.scripts]
+shadow-agent-detector = "shadow_agent_detector.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shadow_agent_detector"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"licenses/ADR-Apache-2.0.txt" = "shadow_agent_detector/licenses/ADR-Apache-2.0.txt"
+"licenses/Arthur-Apache-2.0.txt" = "shadow_agent_detector/licenses/Arthur-Apache-2.0.txt"
+"licenses/Arthur-NOTICE.txt" = "shadow_agent_detector/licenses/Arthur-NOTICE.txt"
+"THIRD_PARTY_NOTICES.md" = "shadow_agent_detector/THIRD_PARTY_NOTICES.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
