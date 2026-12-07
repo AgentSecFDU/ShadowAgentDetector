@@ -83,6 +83,8 @@ def _collect_macos_processes() -> list[Process]:
         raise PermissionError("macOS process enumeration unavailable")
     if run.returncode:
         raise PermissionError("macOS process enumeration failed")
+    import pwd  # 仅 POSIX 可用，放在 macOS 分支内且只导入一次
+
     rows: list[Process] = []
     for line in run.stdout.splitlines():
         parts = line.strip().split(None, 2)
@@ -92,7 +94,6 @@ def _collect_macos_processes() -> list[Process]:
         uid_args = cmdline.split(None, 1)
         owner = ""
         if len(uid_args) == 2 and uid_args[0].isdigit():
-            import pwd
             try:
                 owner = pwd.getpwuid(int(uid_args[0])).pw_name
             except KeyError:

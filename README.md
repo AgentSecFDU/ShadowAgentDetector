@@ -76,6 +76,27 @@ shadow-agent-detector --once --inventory --format json
 
 运行事件与资产事件分别记录。安装盘点及资产事件由 `--inventory` 开启。
 
+## 桌面客户端（演示版）
+
+基于 PySide6 的本地桌面客户端，提供总览、资产筛选与证据详情、运行中进程、待审候选、采集覆盖和事件时间线视图，支持定时自动扫描、托盘通知、加载授权策略以及导入/导出扫描 JSON（与 `--once --json` 格式兼容）。网络观察界面预留在后续版本。详见[桌面客户端设计](docs/桌面客户端设计.md)。
+
+PySide6 作为可选依赖提供，不影响原有无界面检测器：
+
+```sh
+# 安装桌面依赖
+uv sync --extra desktop
+# 或：python -m pip install -e '.[desktop]'
+
+# 启动桌面客户端（启动后自动执行一次扫描）
+uv run shadow-agent-desktop
+
+# 演示模式：直接载入之前导出的扫描 JSON，不触发本机扫描
+uv run shadow-agent-desktop --load scan.json --policy examples/policy.json
+
+# 模块方式启动
+python -m shadow_agent_detector.desktop
+```
+
 ## 命令行启动
 
 要求 Python 3.10+。运行依赖为 psutil，Python 3.10 另用 tomli 解析 TOML。以下安装方式任选一种。
@@ -85,7 +106,7 @@ shadow-agent-detector --once --inventory --format json
 在本机终端直接执行：
 
 ```sh
-cd /Users/kbloser/ESuanRong/codex-work/shadowagent/shadow-agent-detector
+cd ShadowAgentDetector  # 进入项目根目录（克隆后的实际位置）
 uv sync
 
 # 单次扫描：列出运行中的 Agent 和已安装的 AI 客户端、CLI、插件，然后退出

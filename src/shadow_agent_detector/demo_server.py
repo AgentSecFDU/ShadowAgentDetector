@@ -2,11 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
+import os
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
-EVENTS: list[dict] = []
+# 仅保留最近的事件，避免长时间联调时内存无限增长
+MAX_EVENTS = 1000
+EVENTS: deque[dict] = deque(maxlen=MAX_EVENTS)
+# 可选的 Bearer Token；设置后 POST 需携带与检测器一致的 Authorization 头
+TOKEN = os.getenv("SHADOW_AGENT_API_TOKEN", "")
 
 
 PAGE = b"""<!doctype html><meta charset=utf-8><title>Shadow Agent Detector</title>
@@ -18,7 +25,7 @@ PAGE = b"""<!doctype html><meta charset=utf-8><title>Shadow Agent Detector</titl
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/events":
-            body = json.dumps(EVENTS).encode()
+            body = json.dumps(list(EVENTS)).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
         elif self.path == "/":
@@ -35,6 +42,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/v1/agent-detections":
             self.send_error(404)
+            return
+        if TOKEN and not hmac.compare_digest(self.headers.get("Authorization", ""), f"Bearer {TOKEN}"):
+            self.send_error(401, "invalid token")
             return
         try:
             event = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

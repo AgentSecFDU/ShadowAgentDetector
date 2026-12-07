@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from shadow_agent_detector.main import main, run_once
+from shadow_agent_detector.policy import Policy
 
 
 class _Reporter:
@@ -39,7 +40,16 @@ class MainTest(unittest.TestCase):
         agent = {"agent_id": "openai-codex", "platform_context": "host", "instance_id": "1"}
         with patch("shadow_agent_detector.main.scan_snapshot", return_value=([agent], True)):
             run_once({}, _Reporter(), emitted.append)
-        self.assertEqual(emitted, [{"event_type": "agent_started", "agent": agent}])
+        self.assertEqual([e["event_type"] for e in emitted], ["agent_started"])
+        self.assertEqual(emitted[0]["agent"]["agent_id"], "openai-codex")
+
+    def test_run_once_applies_supplied_policy(self):
+        emitted = []
+        agent = {"agent_id": "claude-code", "platform_context": "host", "instance_id": "1"}
+        with patch("shadow_agent_detector.main.scan_snapshot", return_value=([agent], True)):
+            run_once({}, _Reporter(), emitted.append, Policy(approved=frozenset(), forbidden=frozenset({"claude-code"})))
+        self.assertEqual(emitted[0]["agent"]["authorization"], "forbidden")
+        self.assertEqual(emitted[0]["agent"]["classification"], "non_allowlisted")
 
     def test_pid_membership_change_emits_updated_event(self):
         emitted = []

@@ -51,8 +51,11 @@ def _transitions(previous, agents, reliable, reporter, emit=None):
     return current
 
 
-def run_once(previous, reporter: Reporter, emit: Callable[[dict], None] | None = None):
+def run_once(previous, reporter: Reporter, emit: Callable[[dict], None] | None = None,
+             policy: Policy | None = None):
     agents, reliable = scan_snapshot()
+    # 与主循环保持一致：运行结果统一经过授权策略分类，避免沿用扫描器内置白名单
+    agents = _runtime_policy(agents, policy or Policy())
     return _transitions(previous, agents, reliable, reporter, emit)
 
 
